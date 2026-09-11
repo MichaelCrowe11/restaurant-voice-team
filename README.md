@@ -1,203 +1,71 @@
-# 🍽️ Restaurant Voice Agents v2.0 - Live AI System
+# restaurant-voice-team
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template/CJSfyK?referralCode=restaurant-agents)
+Node CLI and Express server that define eleven restaurant staff personas as ElevenLabs ConvAI voice agents, with a Railway deploy template; the lockfile is out of sync and it no longer installs.
 
-An **ElevenLabs ConvAI-powered** restaurant management team with **ML-enriched personalities** and **predictive intelligence** that's ready for production deployment.
+## Status
 
-## 🚀 Quick Deploy to Railway
+archived
 
-**1-Click Deploy:**
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template/CJSfyK?referralCode=restaurant-agents)
+Development stopped on 2025-09-15 (`git log`: 9 commits between 2025-09-14 and 2025-09-15). On 2026-09-10, `npm ci` refuses to install because `package.json` and `package-lock.json` disagree, so nothing here can be run from a supported command. The code is kept for reference.
 
-**Manual Deploy:**
-```bash
-# Clone and deploy
-git clone https://github.com/MichaelCrowe11/restaurant-voice-team.git
-cd restaurant-voice-team
-npx @railway/cli login
-npx @railway/cli up
-```
+What does not work:
 
-## ✨ What's Live
+- `npm ci` exits with `EUSAGE`: the lockfile is missing `@tensorflow/tfjs-node`, `natural` and their dependencies, and pins `express@5.1.0` where `package.json` asks for `^4.18.2`. No `node_modules` is produced, so `npm start`, `npm run cli` and `npm test` cannot load their imports.
+- `npm test` (`node --test`) picks up `test-setup.js`, which stops at once with `ERR_MODULE_NOT_FOUND: Cannot find package 'chalk'`.
+- `src/integrations/square-pos.js` imports `square`, which is not in `package.json`.
+- `railway.json` runs `npm install && npm run build`, but `package.json` has no `build` script.
+- The Railway template button (`railway.app/new/template/CJSfyK`) redirects to `railway.com/deploy/CJSfyK`, which returns HTTP 404.
+- The guides point at `https://your-app-name.railway.app`; no live host was ever recorded in the repository.
+- No CI workflow exists. Dependabot PR #1 (tar-fs bump) is open and unmerged.
 
-### 🧠 **AI Intelligence System**
-- **Predictive Analytics**: Customer needs prediction, demand forecasting
-- **Collective Intelligence**: Agents learn from each other in real-time
-- **Psychological Profiles**: Big Five, MBTI, Enneagram personality modeling
-- **Emotional Intelligence**: Dynamic emotional state tracking
-- **Behavioral Patterns**: Cultural adaptation and service optimization
+## Install and first run
 
-### 🎤 **Voice-Powered Agents**
-- **Chef Sophia Romano**: Italian head chef with passionate personality
-- **Marcus Washington**: Front-of-house manager with exceptional people skills
-- **Isabella Dubois**: French sommelier with sophisticated wine knowledge
-- **Raj Patel**: Innovative sous chef specializing in fusion cuisine
-- **Elena Vasquez**: Artistic pastry chef creating memorable desserts
-- **+ 6 more specialized agents**
+Not maintained. No supported install path.
 
-### 📊 **Live Dashboard**
-- Real-time intelligence monitoring
-- Customer prediction testing
-- Agent performance analytics
-- Anomaly detection system
+Tried on 2026-09-10 with Node 26.5.0 and npm 11.17.0:
 
-## 🌐 Live Deployment Features
+    npm ci --ignore-scripts
 
-- **Auto-scaling**: Handles 1000+ concurrent users
-- **99.9% Uptime**: Production-grade reliability
-- **WebSocket Support**: Real-time agent communication
-- **Health Monitoring**: Built-in status checks
-- **Database Integration**: PostgreSQL for production data
-- **API-First**: RESTful endpoints for all features
+Output (head):
 
-## 📋 Environment Setup
+    npm error code EUSAGE
+    npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync.
+    npm error Missing: @tensorflow/tfjs-node@4.22.0 from lock file
+    npm error Invalid: lock file's express@5.1.0 does not satisfy express@4.22.2
 
-**Required:**
-```env
-ELEVENLABS_API_KEY=your_api_key_here
-```
+    node --check server.js
+    node --check src/cli/enhanced-cli.js
+    node --check src/cli.js
 
-**Optional:**
-```env
-DATABASE_URL=postgresql://... (auto-provided by Railway)
-HUGGINGFACE_TOKEN=your_token_here
-OPENAI_API_KEY=your_key_here
-```
+All three files parse. That is the only thing that ran.
 
-## 🔗 Live Endpoints
+Not run: `npm install` (it would pull `@tensorflow/tfjs-node`, which downloads a native TensorFlow binary; the machine used today does not install TensorFlow), `npm start`, the CLI, the Docker build, and any ElevenLabs, Hugging Face, OpenAI or Square call (all keyed or paid).
 
-Once deployed, access:
+## What runs today
 
-- **Main Interface**: `https://your-app.railway.app/`
-- **Intelligence Dashboard**: `https://your-app.railway.app/intelligence-dashboard.html`
-- **API Documentation**: `https://your-app.railway.app/api/agents`
-- **Health Check**: `https://your-app.railway.app/health`
+Nothing is maintained. `node --check` parses the three entry files; nothing executes.
 
-### API Endpoints
-```
-GET  /api/agents                    - List all agents
-POST /api/agents/:id/test           - Test agent voice
-POST /api/intelligence/predict      - Predict customer needs
-GET  /api/intelligence/insights     - Get collective insights
-POST /api/intelligence/forecast     - Forecast demand
-POST /api/intelligence/optimize-staff - Optimize staffing
-POST /api/intelligence/anomaly      - Detect anomalies
-```
+For reference, the tree contains:
 
-## 🧠 Intelligence Features
+- `src/agents/definitions.js`: eleven personas (Chef Sophia Romano, Marcus Washington, Isabella Dubois, Diego "Lightning" Rodriguez, Amara Johnson, Chen Wei, Raj Patel, Luna Martinez, Victor Stone, Zara Thompson, Oliver Kim), each with a role, specialties, personality text and a `voiceConfig`.
+- `src/cli/enhanced-cli.js`: Commander CLI with `create`, `enrich`, `deploy`, `status`, `setup`, `test` and `export` commands. `src/convai/ConvAIManager.js` shells out to the `convai` binary and, if it is missing, runs `npm install -g @elevenlabs/convai-cli`.
+- `server.js`: Express server that serves the repository root as static files (`index.html`, `voice-chat.html`, `intelligence-dashboard.html`, `test-voice-agents.html`, `demo-scenarios.html`), a `/health` route, `/api/agents` routes, and `/api/intelligence/*` routes for predict, forecast, optimize-staff, anomaly and learn. It opens a `ws` WebSocket server.
+- `src/intelligence/PredictiveEngine.js`: builds a TensorFlow.js LSTM model in code. No training data, saved weights or evaluation exist in the repository.
+- `src/psychology/`, `src/enrichment/`, `src/pipelines/`: personality scoring code that fetches rows from `huggingface.co` at runtime.
+- `Dockerfile` (node:18-alpine), `railway.json`, `railway-template.json`, `vercel.json`, `deploy-production.sh`, and six markdown guides (`DEPLOYMENT_GUIDE.md`, `DEPLOYMENT_INSTRUCTIONS.md`, `deploy-railway.md`, `DEMO_VIDEO_SCRIPT.md`, `VISION_TIMELESS.md`, `README-v1.md`).
 
-### Customer Prediction
-```javascript
-// Predict what a customer will order
-fetch('/api/intelligence/predict', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-        customerId: 'CUST001',
-        context: { dayOfWeek: 5, hour: 19, weather: 'sunny' }
-    })
-});
-```
+## Limits
 
-### Demand Forecasting
-```javascript
-// Forecast next week's demand
-fetch('/api/intelligence/forecast', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ timeframe: 'week' })
-});
-```
+- Not a working product. No voice agent was created, deployed or spoken to from this code since 2025-09-15, and none can be without repairing the lockfile and supplying an ElevenLabs key.
+- The old README's figures (99.9% uptime, 85%+ prediction accuracy, "scales from startup to enterprise") have no test, log or benchmark in this repository. Treat them as withdrawn.
+- The personality material (Big Five, MBTI and Enneagram labels, "psychological profiles", "emotional state tracking") is prompt text and lookup tables, not a validated instrument. Do not use it to assess real people or staff.
+- The forecasting and staffing routes return output from an untrained model. Do not use them for scheduling, purchasing or hiring decisions.
+- Where keys are set, audio and text go to ElevenLabs, Hugging Face, OpenAI and Square. No data handling promise is made.
+- `ConvAIManager.js` installs a global npm package on the host when `convai` is absent. Read it before running.
+- `.env.example` lists variable names only (`ELEVENLABS_API_KEY`, `HUGGINGFACE_TOKEN`, `OPENAI_API_KEY`, `DATABASE_URL`, and others). No secrets are committed.
 
-### Agent Learning
-```javascript
-// Record agent interaction for collective learning
-fetch('/api/intelligence/learn', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-        agentId: 'sophia',
-        interaction: {
-            type: 'CUSTOMER_INTERACTION',
-            context: { situation: 'complaint' },
-            outcome: { satisfaction: 0.95 }
-        }
-    })
-});
-```
+## License and contact
 
-## 🎯 Psychological Framework
+MIT (see `LICENSE`, copyright 2025 "Restaurant Voice Agents").
 
-Each agent has scientifically-backed personality traits:
-
-- **Big Five Dimensions**: Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism
-- **MBTI Types**: 16 personality types with cognitive functions
-- **Enneagram**: Core motivations and fears
-- **Attachment Styles**: Relationship patterns
-- **Cultural Adaptation**: Hofstede's cultural dimensions
-
-## 📈 Performance Metrics
-
-- **Response Time**: <200ms average
-- **Prediction Accuracy**: 85%+ for regular customers
-- **Scalability**: Auto-scales from 1-10 instances
-- **Uptime**: 99.9% SLA with health monitoring
-- **Memory Usage**: ~512MB per instance
-
-## 🛠️ Development
-
-```bash
-# Local development
-git clone https://github.com/MichaelCrowe11/restaurant-voice-team.git
-cd restaurant-voice-team
-npm install
-cp .env.example .env
-# Add your ELEVENLABS_API_KEY
-npm start
-```
-
-Visit:
-- http://localhost:3000 - Main interface
-- http://localhost:3000/intelligence-dashboard.html - AI dashboard
-- http://localhost:3000/test-voice-agents.html - Voice testing
-
-## 🌟 What Makes This Special
-
-1. **Living Intelligence**: Agents learn from every interaction
-2. **Personality Depth**: Psychological realism in responses
-3. **Predictive Power**: Anticipates needs before they're expressed
-4. **Cultural Sensitivity**: Adapts to different cultural contexts
-5. **Network Effects**: Each restaurant makes the system smarter
-6. **Production Ready**: Scales from startup to enterprise
-
-## 📊 Use Cases
-
-- **Fine Dining**: Sophisticated service with wine expertise
-- **Fast Casual**: Efficient ordering with personalized recommendations
-- **Cultural Restaurants**: Authentic cultural knowledge and customs
-- **Chain Operations**: Consistent excellence across locations
-- **Special Events**: Memorable experiences for celebrations
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-enhancement`
-3. Add personality data or improve AI algorithms
-4. Test with: `npm test`
-5. Submit pull request with performance metrics
-
-## 📄 License
-
-MIT License - Build amazing restaurant experiences!
-
-## 🆘 Support
-
-- 🐛 **Issues**: [GitHub Issues](https://github.com/MichaelCrowe11/restaurant-voice-team/issues)
-- 📧 **Email**: support@restaurant-voice-agents.com
-- 💬 **Community**: [Discord Server](https://discord.gg/restaurant-agents)
-
----
-
-**Transform your restaurant with AI that understands, predicts, and delights!** 🎭🍽️
-
-*Built with ❤️ using ElevenLabs ConvAI, Railway deployment, and advanced psychological AI research.*
+Contact: michael@crowelogic.com
